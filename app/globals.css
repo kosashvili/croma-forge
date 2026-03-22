@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+/* ── Design Tokens ───────────────────────────────────────────────────────── */
+:root {
+  /* Background */
+  --bg-base: #0d0d0d;
+  --bg-surface: #141414;
+  --bg-elevated: #1a1a1a;
+  --bg-overlay: #212121;
+  --bg-hover: #282828;
+  --bg-active: #2f2f2f;
+
+  /* Border */
+  --border-subtle: #222222;
+  --border-default: #2e2e2e;
+  --border-strong: #3a3a3a;
+  --border-focus: #6366f1;
+
+  /* Text */
+  --text-primary: #f0f0f0;
+  --text-secondary: #8a8a8a;
+  --text-tertiary: #555555;
+  --text-inverse: #0d0d0d;
+  --text-on-accent: #ffffff;
+
+  /* Accent */
+  --accent-primary: #6366f1;
+  --accent-primary-hover: #5254cc;
+  --accent-secondary: #8b5cf6;
+
+  /* Token layer colors */
+  --layer-primitive: #3b82f6;
+  --layer-semantic: #10b981;
+  --layer-component: #f59e0b;
+
+  /* Token type colors */
+  --type-color: #ec4899;
+  --type-number: #6366f1;
+  --type-string: #10b981;
+  --type-boolean: #f59e0b;
+  --type-float: #8b5cf6;
+
+  /* Status */
+  --status-error: #ef4444;
+  --status-warning: #f59e0b;
+  --status-success: #22c55e;
+  --status-info: #3b82f6;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.6);
+
+  /* Font */
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  /* Tailwind compat */
+  --background: var(--bg-base);
+  --foreground: var(--text-primary);
+}
+
+/* ── Base Reset ──────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  line-height: 1.5;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+
+/* ── Selection ───────────────────────────────────────────────────────────── */
+::selection { background: #6366f133; color: var(--text-primary); }
+
+/* ── Focus Ring ──────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ── React Flow overrides ────────────────────────────────────────────────── */
+.react-flow {
+  background: var(--bg-base) !important;
+}
+
+.react-flow__background pattern circle {
+  fill: var(--border-subtle) !important;
+}
+
+.react-flow__minimap {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: var(--radius-lg) !important;
+}
+
+.react-flow__minimap-mask {
+  fill: rgba(99, 102, 241, 0.08) !important;
+}
+
+.react-flow__controls {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-md) !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border: none !important;
+  color: var(--text-secondary) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  width: 28px !important;
+  height: 28px !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.react-flow__controls-button:last-child { border-bottom: none !important; }
+.react-flow__controls-button svg { fill: currentColor !important; max-width: 12px; max-height: 12px; }
+
+.react-flow__handle {
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 50% !important;
+  border: 2px solid var(--bg-elevated) !important;
+  background: var(--border-strong) !important;
+  transition: all 0.12s ease !important;
+}
+
+.react-flow__handle:hover,
+.react-flow__handle.connectingfrom,
+.react-flow__handle.connectingto {
+  background: var(--accent-primary) !important;
+  transform: scale(1.5) !important;
+}
+
+/* ── Animations ──────────────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInLeft {
+  from { transform: translateX(-8px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes shimmer {
+  from { background-position: -200px 0; }
+  to { background-position: 200px 0; }
+}
+
+.animate-fade-in { animation: fadeIn 0.2s ease forwards; }
+.animate-slide-in { animation: slideInLeft 0.15s ease forwards; }
+
+/* ── Layout Utilities ────────────────────────────────────────────────────── */
+.panel {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.panel-right {
+  border-right: none;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* ── Token Chips ─────────────────────────────────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 100px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.chip-primitive { background: rgba(59,130,246,0.12); color: #60a5fa; }
+.chip-semantic  { background: rgba(16,185,129,0.12); color: #34d399; }
+.chip-component { background: rgba(245,158,11,0.12); color: #fbbf24; }
+
+.chip-color   { background: rgba(236,72,153,0.12); color: #f472b6; }
+.chip-number  { background: rgba(99,102,241,0.12); color: #818cf8; }
+.chip-string  { background: rgba(16,185,129,0.12); color: #34d399; }
+.chip-boolean { background: rgba(245,158,11,0.12); color: #fbbf24; }
+.chip-float   { background: rgba(139,92,246,0.12); color: #a78bfa; }

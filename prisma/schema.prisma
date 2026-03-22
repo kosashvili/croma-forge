@@ -1,0 +1,137 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  figmaId   String?   @unique
+  name      String?
+  email     String?   @unique
+  avatarUrl String?
+  projects  Project[]
+  accounts  Account[]
+  sessions  Session[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Project {
+  id          String       @id @default(cuid())
+  name        String
+  description String?
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collections Collection[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Collection {
+  id        String     @id @default(cuid())
+  name      String
+  projectId String
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  modes     Mode[]
+  variables Variable[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Mode {
+  id           String          @id @default(cuid())
+  name         String
+  collectionId String
+  collection   Collection      @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  values       VariableValue[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model Variable {
+  id             String          @id @default(cuid())
+  name           String
+  type           TokenType
+  layer          TokenLayer
+  collectionId   String
+  description    String?
+  collection     Collection      @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  values         VariableValue[] @relation("VariableValues")
+  aliasedByValues VariableValue[] @relation("AliasTarget")
+  // Flow position
+  posX           Float           @default(0)
+  posY           Float           @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model VariableValue {
+  id            String    @id @default(cuid())
+  variableId    String
+  modeId        String
+  isAlias       Boolean   @default(false)
+  rawValue      Json?
+  aliasTargetId String?
+  variable      Variable  @relation("VariableValues", fields: [variableId], references: [id], onDelete: Cascade)
+  mode          Mode      @relation(fields: [modeId], references: [id], onDelete: Cascade)
+  aliasTarget   Variable? @relation("AliasTarget", fields: [aliasTargetId], references: [id])
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([variableId, modeId])
+}
+
+enum TokenType {
+  COLOR
+  NUMBER
+  FLOAT
+  STRING
+  BOOLEAN
+}
+
+enum TokenLayer {
+  PRIMITIVE
+  SEMANTIC
+  COMPONENT
+}
